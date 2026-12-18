@@ -39,7 +39,7 @@ export async function streamQuery(query: string, options: QueryOptions) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
-    const chunks = buffer.split(/\n\n/);
+    const chunks = buffer.split(/\r?\n\r?\n/);
     buffer = chunks.pop() ?? "";
 
     for (const chunk of chunks) {
@@ -59,7 +59,7 @@ export async function streamQuery(query: string, options: QueryOptions) {
 
 function parseSseChunk(chunk: string): AgentEvent | null {
   const payload = chunk
-    .split("\n")
+    .split(/\r?\n/)
     .filter((line) => line.startsWith("data:"))
     .map((line) => line.replace(/^data:\s?/, ""))
     .join("\n")
