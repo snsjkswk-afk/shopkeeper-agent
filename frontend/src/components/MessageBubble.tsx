@@ -2,6 +2,7 @@
  * 聊天消息气泡组件
  * 组合展示用户问题、智能体回复、执行流程和结果表格
  */
+import { useEffect, useState } from "react";
 import { Bot, Copy, UserRound } from "lucide-react";
 import { ResultTable } from "./ResultTable";
 import { StepRail } from "./StepRail";
@@ -11,9 +12,21 @@ import type { ChatMessage } from "../types/agent";
 export function MessageBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
 
+  const [copyStatus, setCopyStatus] = useState("");
+
+  useEffect(() => {
+    if (!copyStatus) return;
+    const timer = window.setTimeout(() => setCopyStatus(""), 3000);
+    return () => window.clearTimeout(timer);
+  }, [copyStatus]);
+
   const copy = async () => {
-    const text = message.result ? toClipboardText(message.result) : message.content;
-    await navigator.clipboard.writeText(text);
+    try {
+      await navigator.clipboard.writeText(toClipboardText(message.result ?? message.content));
+      setCopyStatus("已复制");
+    } catch {
+      setCopyStatus("复制失败，请选中文字手动复制");
+    }
   };
 
   return (
@@ -39,7 +52,7 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
               <button
                 type="button"
                 onClick={copy}
-                className="shrink-0 rounded-full p-1.5 text-ink/45 opacity-0 outline-none transition hover:bg-ink/5 hover:text-ink focus:opacity-100 focus:ring-2 focus:ring-moss/40 group-hover:opacity-100"
+                className="shrink-0 rounded-full p-1.5 text-ink/60 outline-none transition hover:bg-ink/5 hover:text-ink focus:ring-2 focus:ring-moss/40"
                 title="复制"
                 aria-label="复制"
               >
@@ -47,6 +60,8 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
               </button>
             )}
           </div>
+
+          {!isUser && <div role="status" className="text-xs text-ink/70">{copyStatus}</div>}
 
           {message.error && (
             <div className="mt-3 border border-tomato/30 bg-tomato/10 px-3 py-2 text-sm text-tomato">
