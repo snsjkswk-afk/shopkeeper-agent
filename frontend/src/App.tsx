@@ -134,7 +134,7 @@ export default function App() {
       setMessages((current) =>
         current.map((message) =>
           message.id === assistantId && message.status === "streaming"
-            ? { ...message, status: "done", content: "流程已结束，后端未返回查询结果。" }
+            ? { ...message, status: "error", content: "连接已结束，未收到查询结果。请重试。" }
             : message,
         ),
       );
