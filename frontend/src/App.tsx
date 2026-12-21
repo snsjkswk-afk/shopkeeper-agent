@@ -142,7 +142,7 @@ export default function App() {
       const isAbort = error instanceof DOMException && error.name === "AbortError";
       setMessages((current) =>
         current.map((message) =>
-          message.id === assistantId
+          message.id === assistantId && message.status === "streaming"
             ? {
                 ...message,
                 status: isAbort ? "done" : "error",
