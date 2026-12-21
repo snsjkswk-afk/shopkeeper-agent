@@ -54,7 +54,7 @@
 
 ### 1. 获取本版本并安装依赖
 
-已有本地副本时，直接进入项目根目录，从 `uv sync` 开始。克隆私有仓库需要相应的 GitHub 访问权限。
+已有本地副本时，直接进入项目根目录，从 `uv sync` 开始。
 
 ```powershell
 git clone https://github.com/snsjkswk-afk/shopkeeper-agent.git
