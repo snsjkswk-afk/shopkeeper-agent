@@ -2,11 +2,11 @@
  * 智能体执行流程图组件
  * 按 LangGraph 节点拓扑展示各步骤状态
  */
-import { Check, Circle, LoaderCircle, X } from "lucide-react";
+import { Check, Circle, CircleStop, LoaderCircle, X } from "lucide-react";
 import { cn } from "../lib/format";
 import type { ProgressStatus, StepState } from "../types/agent";
 
-type FlowStatus = ProgressStatus | "pending";
+type FlowStatus = ProgressStatus | "pending" | "stopped";
 
 type FlowNode = {
   step: string;
@@ -60,11 +60,16 @@ function getStatusMap(steps: StepState[]) {
   }, {});
 }
 
-function statusFor(step: string, map: Record<string, StepState>): FlowStatus {
-  return map[step]?.status ?? "pending";
+function statusFor(step: string, map: Record<string, StepState>, isStreaming: boolean): FlowStatus {
+  const status = map[step]?.status ?? "pending";
+  return !isStreaming && status === "running" ? "stopped" : status;
 }
 
 function NodeIcon({ status }: { status: FlowStatus }) {
+  if (status === "stopped") {
+    return <CircleStop className="h-3.5 w-3.5 text-ink/60" role="img" aria-label="未完成" />;
+  }
+
   if (status === "running") {
     return <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />;
   }
@@ -114,7 +119,7 @@ function FlowNodeCard({ node, status }: { node: FlowNode; status: FlowStatus }) 
   );
 }
 
-export function StepRail({ steps = [] }: { steps?: StepState[] }) {
+export function StepRail({ steps = [], isStreaming }: { steps?: StepState[]; isStreaming: boolean }) {
   if (steps.length === 0) return null;
 
   const statusMap = getStatusMap(steps);
@@ -173,7 +178,7 @@ export function StepRail({ steps = [] }: { steps?: StepState[] }) {
             <FlowNodeCard
               key={node.step}
               node={node}
-              status={statusFor(node.step, statusMap)}
+              status={statusFor(node.step, statusMap, isStreaming)}
             />
           ))}
         </div>

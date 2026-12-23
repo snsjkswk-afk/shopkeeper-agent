@@ -69,7 +69,7 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
             </div>
           )}
 
-          {!isUser && <StepRail steps={message.steps} />}
+          {!isUser && <StepRail steps={message.steps} isStreaming={message.status === "streaming"} />}
           {!isUser && message.result !== undefined && <ResultTable data={message.result} />}
 
           <div
