@@ -51,7 +51,23 @@ export default function App() {
   const isStreaming = Boolean(activeController);
   const canSubmit = draft.trim().length > 0 && !isStreaming;
 
-  const [sidebar, setSidebar] = useState(() => window.innerWidth > 800);
+  const [compactView] = useState(() => window.matchMedia("(max-width: 800px)"));
+  const [compact, setCompact] = useState(compactView.matches);
+  const [desktopOpen, setDesktopOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const sidebar = compact ? drawerOpen : desktopOpen;
+  const setSidebar = compact ? setDrawerOpen : setDesktopOpen;
+
+  useEffect(() => {
+    function syncLayout() {
+      setCompact(compactView.matches);
+      setDrawerOpen(false);
+    }
+    compactView.addEventListener("change", syncLayout);
+    syncLayout();
+    return () => compactView.removeEventListener("change", syncLayout);
+  }, [compactView]);
+
   const [recent, setRecent] = useQuestions("recent");
   const [stars, setStars] = useQuestions("stars");
   const help = useRef<HTMLDialogElement>(null);
@@ -59,7 +75,7 @@ export default function App() {
 
   function fill(question: string) {
     setDraft(question);
-    if (window.innerWidth <= 800) setSidebar(false);
+    if (compact) setDrawerOpen(false);
     input.current?.focus();
   }
 
