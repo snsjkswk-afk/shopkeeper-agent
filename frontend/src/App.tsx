@@ -4,6 +4,7 @@
  */
 import { ChartNoAxesColumnIncreasing, CircleHelp, Database, History, PanelLeft, Plus, Star, Trash2, X, } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Composer } from "./components/Composer";
 import { EmptyState } from "./components/EmptyState";
 import { MessageBubble } from "./components/MessageBubble";
@@ -179,7 +180,8 @@ export default function App() {
 
   const clearConversation = () => {
     if (isStreaming) return;
-    setMessages([]);
+    // 首页会重新挂载输入框，先完成渲染再由 fill 聚焦。
+    flushSync(() => setMessages([]));
     fill("");
   };
 
