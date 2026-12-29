@@ -74,9 +74,16 @@ export default function App() {
   const help = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
+  const sidebarToggle = useRef<HTMLButtonElement>(null);
+
+  function closeDrawer() {
+    flushSync(() => setDrawerOpen(false));
+    sidebarToggle.current?.focus();
+  }
+
   function fill(question: string) {
     setDraft(question);
-    if (compact) setDrawerOpen(false);
+    if (drawerOpen) flushSync(() => setDrawerOpen(false));
     input.current?.focus();
   }
 
@@ -208,12 +215,14 @@ export default function App() {
   const composer = <Composer input={input} value={draft} disabled={!canSubmit} isStreaming={isStreaming}
     onChange={setDraft} onSubmit={() => startQuery()} onStop={stopQuery}/>;
 
-  return <div className="workspace">
+  return <div className="workspace" onKeyDown={event => {
+    if (drawerOpen && event.key === "Escape" && !help.current?.open) closeDrawer();
+  }}>
     {sidebar && <>
-      <button className="veil" aria-label="关闭侧栏" onClick={() => setSidebar(false)}/>
+      <button className="veil" aria-label="关闭侧栏" tabIndex={-1} onClick={closeDrawer}/>
       <aside>
         <div className="brand"><span><ChartNoAxesColumnIncreasing strokeWidth={3}/></span>电商问数
-          <button aria-label="收起侧栏" onClick={() => setSidebar(false)}><X/></button>
+          <button aria-label="收起侧栏" autoFocus={compact} onClick={closeDrawer}><X/></button>
         </div>
         <button className="new" onClick={clearConversation} disabled={isStreaming}><Plus/>新建会话</button>
         <div className="library">
@@ -223,9 +232,9 @@ export default function App() {
         <button className="source" onClick={() => help.current?.showModal()}><Database/>电商数据仓库<CircleHelp/></button>
       </aside>
     </>}
-    <main>
+    <main inert={drawerOpen}>
       <header>
-        <button title="切换侧栏" aria-expanded={sidebar} onClick={() => setSidebar(!sidebar)}><PanelLeft/></button>
+        <button ref={sidebarToggle} title="切换侧栏" aria-expanded={sidebar} onClick={() => setSidebar(!sidebar)}><PanelLeft/></button>
         <b>智能问数</b>
         {!home && <button title="新建会话" disabled={isStreaming} onClick={clearConversation}><Plus/></button>}
         <button className="help" onClick={() => help.current?.showModal()}><CircleHelp/>使用帮助</button>
