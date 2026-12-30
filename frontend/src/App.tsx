@@ -88,8 +88,14 @@ export default function App() {
   }
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({
-      top: scrollRef.current.scrollHeight,
+    const feed = scrollRef.current;
+    if (!feed) return;
+    if (!messages.length) {
+      feed.scrollTop = 0;
+      return;
+    }
+    feed.scrollTo({
+      top: feed.scrollHeight,
       behavior: "smooth",
     });
   }, [messages]);
