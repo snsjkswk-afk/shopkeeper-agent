@@ -28,19 +28,35 @@ function upsertStep(steps: StepState[] = [], event: Extract<AgentEvent, { type: 
   return next;
 }
 
+function readQuestions(key: string): string[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value.filter(q => typeof q === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 function useQuestions(name: string) {
   const key = "shopkeeper:" + name;
-  const [items, setItems] = useState<string[]>(() => {
-    try {
-      const value = JSON.parse(localStorage.getItem(key) || "[]");
-      return Array.isArray(value) ? value.filter(q => typeof q === "string") : [];
-    } catch { return []; }
-  });
+  const [items, setItems] = useState(() => readQuestions(key));
+
   useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(items)); }
-    catch { /* Storage may be disabled. Keep questions in memory. */ }
-  }, [items, key]);
-  return [items, setItems] as const;
+    // 其他标签页可能已连续修改或清空列表，只读取最新值，避免回写旧记录。
+    function syncQuestions(event: StorageEvent) {
+      if (event.key === key || event.key === null) setItems(readQuestions(key));
+    }
+    window.addEventListener("storage", syncQuestions);
+    return () => window.removeEventListener("storage", syncQuestions);
+  }, [key]);
+
+  function saveQuestions(next: string[]) {
+    setItems(next);
+    try { localStorage.setItem(key, JSON.stringify(next)); }
+    catch { /* 浏览器禁用存储时仍可在当前页面使用。 */ }
+  }
+
+  return [items, saveQuestions] as const;
 }
 
 export default function App() {
